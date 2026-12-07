@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>籠城日和</title>
+<meta name="description" content="昼は物資集めと家の補強、夜は押し寄せるゾンビから家を守る。何日生き延びられるか。">
+<meta name="theme-color" content="#2a1f3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="籠城日和">
+<meta property="og:title" content="籠城日和">
+<meta property="og:image" content="https://zenithextremers.github.io/rojo-biyori/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/rb.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas><canvas id="fx"></canvas><div id="touch"></div>
+  <header id="hud" hidden>
+    <div class="row"><b id="day"></b><div id="clock"><i></i><span></span></div><button id="pause" class="sq" aria-label="一時停止"><i class="pz"></i></button></div>
+    <div id="res"></div>
+  </header>
+  <div id="toast" role="status"></div>
+  <footer id="bar" hidden></footer>
+  <main id="panel" hidden></main>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
