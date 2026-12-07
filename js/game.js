@@ -187,6 +187,12 @@ export function tapNight(x, y, first) {
   else G.act = { tool: G.tool, x: h.x, y: h.y, tx: x, ty: y };
 }
 export const releaseNight = () => { G.hold = false; };
+// 家の中なら距離、外なら「入口の前に立ち、その入口のすぐ外にいるか」で当たりを決める（どの入口でも同じ届き方にする）
+const reach = o => o.ny < 0 ? 10 : o.ny > 0 ? 18 : 13;
+function batHits(z) {
+  const h = G.hero; if (z.in) return hyp(z.x - h.x, z.y - h.y) < D.BAT.r;
+  return OPS.some(o => { const X = HC.x + o.x, Y = HC.y + o.y; if (hyp(h.x - X, h.y - Y) > 24) return false; const out = (z.x - X) * o.nx + (z.y - Y) * o.ny, side = Math.abs((z.x - X) * o.ny + (z.y - Y) * o.nx); return out > -16 && out < reach(o) + 9 && side < 24; });
+}
 function doAct() {
   const a = G.act, r = G.run, h = G.hero; if (!a || G.cd > 0 || (!G.hold && G.tapN <= 0)) return;
   if (a.tool === 'hammer') {
@@ -196,7 +202,7 @@ function doAct() {
     if (v === 1 && Math.random() < .15) say(h.x, h.y - 20, '木材がない', '#ffb090');
   } else if (a.tool === 'bat') {
     G.cd = D.BAT.cd; G.swing = .18; A.play('swing'); h.dir = dirOf(G.aim.x - h.x, G.aim.y - h.y); let any = false;
-    for (const z of G.zs) if (!z.dead && z.st !== 'rise') { const d = hyp(z.x - h.x, z.y - h.y); if (d < D.BAT.r + (z.k === 'big' ? 5 : 0)) { any = true; let kx = z.x - h.x, ky = z.y - h.y; if (!z.in) { kx = OPS[z.op].nx; ky = OPS[z.op].ny; } const q = hyp(kx, ky) || 1, p = z.k === 'big' ? 12 : 46; z.vx = kx / q * p; z.vy = ky / q * p; z.stun = z.k === 'big' ? .12 : .32; hurt(z, D.BAT.dmg + W('bat')); } }
+    for (const z of G.zs) if (!z.dead && z.st !== 'rise') { if (batHits(z)) { any = true; let kx = z.x - h.x, ky = z.y - h.y; if (!z.in) { kx = OPS[z.op].nx; ky = OPS[z.op].ny; } const q = hyp(kx, ky) || 1, p = z.k === 'big' ? 12 : 46; z.vx = kx / q * p; z.vy = ky / q * p; z.stun = z.k === 'big' ? .12 : .32; hurt(z, D.BAT.dmg + W('bat')); } }
     if (any) { A.play('hit'); G.shake = Math.max(G.shake, 1.5); }
   } else if (a.tool === 'bow') {
     let b = null, bd = 26; for (const z of G.zs) if (!z.dead && z.st !== 'rise') { const d = hyp(z.x - a.tx, z.y - 6 - a.ty); if (d < bd) { bd = d; b = z; } }
@@ -235,7 +241,7 @@ function stepNight(dt) {
       let L = null; for (const l of G.lures) if (z.k === 'herd' || hyp(l.x - z.x, l.y - z.y) < 95) L = l;
       if (L) { z.lured = true; const px = z.x, py = z.y; if (hyp(L.x - z.x, L.y - z.y) > 10) { go(z, L.x, L.y, K.sp * 1.5 * dt); if (insideHouse(z.x, z.y) && !insideHouse(px, py)) { z.x = px; z.y = py; const s = K.sp * dt; if (Math.abs(px - HC.x) > HOUSE.w / 2 + 4) z.y += Math.sign(L.y - py) * s; else z.x += Math.sign(L.x - px) * s; } } continue; }
       if (z.lured) { z.lured = false; z.op = chooseOp(z); }
-      const o = OPS[z.op], s = r.ops[z.op], ax = HC.x + o.x + o.nx * 13 + (o.ny ? z.j : 0), ay = HC.y + o.y + o.ny * (o.ny < 0 ? 10 : 18) + (o.nx ? z.j : 0);
+      const o = OPS[z.op], s = r.ops[z.op], ax = HC.x + o.x + o.nx * 13 + (o.ny ? z.j : 0), ay = HC.y + o.y + o.ny * reach(o) + (o.nx ? z.j : 0);
       if (s.hp > 0) {
         if (go(z, ax, ay, K.sp * dt) < 1) {
           z.dir = dirOf(-o.nx, -o.ny); z.hitting = true; s.hp -= K.dps * wet * dt; s.sh = .1; z.don -= dt; if (z.don <= 0) { z.don = z.k === 'big' ? 1.1 : rnd(1.4, 2.4); A.play('don', .12); say(HC.x + o.x + o.nx * 12 + rnd(-8, 8), HC.y + o.y + o.ny * 14 - 6, 'ドン', z.k === 'big' ? '#ff9a70' : '#ffe6a0', .6); }
